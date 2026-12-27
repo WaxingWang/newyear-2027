@@ -601,7 +601,7 @@ class NewYearApp {
     this.phase2026El.hidden = false;
     this.phase2026El.classList.remove('is-leaving');
     this.phase2027El.hidden = true;
-    this.serverPillText.textContent = 'EARTH ONLINE // v2026.12.31';
+    this.serverPillText.textContent = 'EARTH ONLINE · v2026';
     this.sky.setPhase('2026');
     this.sound.setPhase('2026');
     this.updateCountdown();
@@ -618,7 +618,7 @@ class NewYearApp {
     this.phase2026El.hidden = true;
     this.phase2027El.hidden = false;
     this.phase2027El.classList.remove('is-leaving');
-    this.serverPillText.textContent = 'EARTH ONLINE // v2027.01.01 · 羊年限定';
+    this.serverPillText.textContent = 'v2027 · 羊年限定';
     this.sky.setPhase('2027');
     this.sound.setPhase('2027');
     this.lastInteractionAt = Date.now();

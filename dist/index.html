@@ -104,14 +104,14 @@ body {
 /* Top Utility Bar (Sound + Motion Pause + Server Badge) */
 .top-bar {
   position: fixed;
-  top: calc(10px + var(--safe-top));
-  left: 12px;
-  right: 12px;
+  top: calc(8px + var(--safe-top));
+  left: 10px;
+  right: 10px;
   z-index: 30;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   pointer-events: none;
 }
 
@@ -122,18 +122,26 @@ body {
 .server-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 11px;
+  gap: 5px;
+  min-width: 0;
+  max-width: 52%;
+  padding: 5px 9px;
   border-radius: 999px;
   font-family: var(--font-mono);
-  font-size: clamp(0.68rem, 0.62rem + 0.3vw, 0.78rem);
-  letter-spacing: 0.04em;
+  font-size: clamp(0.64rem, 0.58rem + 0.25vw, 0.75rem);
+  letter-spacing: 0.02em;
   background: rgba(8, 14, 34, 0.65);
   border: 1px solid rgba(87, 242, 255, 0.34);
   color: var(--cyber-cyan);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   transition: background-color 0.6s ease, border-color 0.6s ease, color 0.6s ease;
+}
+
+#server-pill-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .stage[data-phase="2027"] .server-pill {
@@ -143,8 +151,9 @@ body {
 }
 
 .status-dot {
-  width: 7px;
-  height: 7px;
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: currentColor;
   box-shadow: 0 0 8px currentColor;
@@ -159,23 +168,25 @@ body {
 .top-controls {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
+  flex-shrink: 0;
 }
 
 .icon-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  min-width: 36px;
-  min-height: 36px;
-  padding: 6px 10px;
+  gap: 3px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 4px 8px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.22);
   background: rgba(12, 18, 42, 0.58);
   color: #f8fafc;
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   font-family: var(--font-sans);
+  white-space: nowrap;
   cursor: pointer;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -205,13 +216,22 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: calc(56px + var(--safe-top)) 16px calc(20px + var(--safe-bottom));
-  pointer-events: none;
+  padding: calc(48px + var(--safe-top)) 14px calc(14px + var(--safe-bottom));
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  pointer-events: auto;
   transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.phase-layer::-webkit-scrollbar {
+  display: none;
+}
+
 .stage[data-preview-dock="true"] .phase-layer {
-  padding-bottom: calc(74px + var(--safe-bottom));
+  padding-bottom: calc(68px + var(--safe-bottom));
 }
 
 .phase-layer[hidden] {
@@ -228,6 +248,7 @@ body {
    ========================================================================== */
 .phase-2026 {
   justify-content: space-between;
+  gap: 10px;
 }
 
 .cyber-shell {
@@ -235,8 +256,9 @@ body {
   max-width: 430px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   margin: auto 0;
+  flex-shrink: 0;
   pointer-events: auto;
 }
 
@@ -258,8 +280,8 @@ body {
 
 .cyber-card {
   position: relative;
-  padding: 18px 16px;
-  border-radius: 16px;
+  padding: 14px 14px;
+  border-radius: 15px;
   background: var(--cyber-glass);
   border: 1px solid var(--cyber-border);
   box-shadow:
@@ -456,6 +478,7 @@ body {
 .energy-hud {
   width: 100%;
   max-width: 430px;
+  flex-shrink: 0;
   padding: 11px 14px;
   border-radius: 14px;
   background: rgba(9, 15, 36, 0.7);
@@ -549,7 +572,8 @@ body {
    ========================================================================== */
 .phase-2027 {
   justify-content: space-between;
-  padding-top: calc(52px + var(--safe-top));
+  gap: 6px;
+  padding-top: calc(46px + var(--safe-top));
 }
 
 .shinkai-header {
@@ -557,23 +581,24 @@ body {
   max-width: 440px;
   text-align: center;
   pointer-events: none;
+  flex-shrink: 0;
   z-index: 12;
 }
 
 .shinkai-en {
   font-family: var(--font-mono);
-  font-size: clamp(0.68rem, 0.62rem + 0.3vw, 0.78rem);
-  letter-spacing: 0.16em;
+  font-size: clamp(0.62rem, 0.56rem + 0.26vw, 0.74rem);
+  letter-spacing: 0.12em;
   color: rgba(255, 235, 198, 0.92);
   text-shadow: 0 2px 12px rgba(20, 14, 52, 0.7);
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
 .shinkai-title {
   font-family: var(--font-serif);
-  font-size: clamp(1.42rem, 1.12rem + 1.8vw, 2.05rem);
+  font-size: clamp(1.24rem, 1rem + 1.4vw, 1.85rem);
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   color: #fffaf2;
   text-shadow:
     0 2px 18px rgba(255, 155, 189, 0.65),
@@ -581,17 +606,17 @@ body {
 }
 
 .shinkai-subtitle {
-  margin-top: 4px;
+  margin-top: 2px;
   font-family: var(--font-serif);
-  font-size: clamp(0.8rem, 0.74rem + 0.3vw, 0.92rem);
+  font-size: clamp(0.74rem, 0.68rem + 0.25vw, 0.86rem);
   color: rgba(255, 244, 228, 0.9);
   text-shadow: 0 2px 10px rgba(15, 18, 56, 0.75);
 }
 
-/* Interactive Sheep-Ear Girl Stage (Live2D-like Motion) */
+/* Interactive Sheep-Ear Girl Stage (Live2D-like Motion, flex-adaptive for short WeChat screens!) */
 .character-zone {
   position: relative;
-  flex: 1 1 auto;
+  flex: 1 1 0;
   width: 100%;
   max-width: 430px;
   min-height: 220px;
@@ -603,21 +628,22 @@ body {
   z-index: 11;
 }
 
-/* Galgame Dialogue Bubble above/beside character */
+/* Galgame Dialogue Bubble above character */
 .speech-bubble {
   position: relative;
-  max-width: min(88vw, 350px);
-  padding: 10px 14px;
+  flex-shrink: 0;
+  max-width: min(92vw, 355px);
+  padding: 8px 12px;
   margin-bottom: 6px;
-  border-radius: 16px;
-  background: rgba(255, 250, 245, 0.92);
+  border-radius: 14px;
+  background: rgba(255, 250, 245, 0.93);
   color: #2c1e3d;
   border: 1.5px solid rgba(255, 185, 150, 0.75);
   box-shadow:
     0 8px 24px rgba(17, 14, 48, 0.35),
     0 0 18px rgba(255, 217, 138, 0.32);
-  font-size: clamp(0.8rem, 0.74rem + 0.3vw, 0.9rem);
-  line-height: 1.52;
+  font-size: clamp(0.76rem, 0.7rem + 0.28vw, 0.86rem);
+  line-height: 1.46;
   text-align: center;
   pointer-events: auto;
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
@@ -654,9 +680,12 @@ body {
 /* Character Sprite Container with Aspect Ratio (Zero CLS) */
 .sheep-rig {
   position: relative;
-  height: min(44dvh, 385px);
+  flex: 1 1 auto;
+  min-height: 165px;
+  max-height: min(41dvh, 360px);
+  height: 100%;
   aspect-ratio: 768 / 960;
-  max-width: 82vw;
+  max-width: 78vw;
   pointer-events: auto;
   cursor: pointer;
   transform-origin: bottom center;
@@ -780,31 +809,25 @@ body {
   white-space: nowrap;
 }
 
-/* Interactive Action Wheel Pills */
+/* Interactive Action Wheel Pills (Flex-wrap so ZERO buttons clip off left/right on narrow screens!) */
 .action-wheel {
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: nowrap;
-  gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding: 2px 0;
-}
-
-.action-wheel::-webkit-scrollbar {
-  display: none;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 1px 0;
 }
 
 .wheel-pill {
-  flex: 0 0 auto;
-  min-height: 34px;
-  padding: 5px 10px;
+  flex: 0 1 auto;
+  min-height: 32px;
+  padding: 4px 9px;
   border-radius: 999px;
   border: 1px solid rgba(255, 224, 178, 0.44);
   background: rgba(255, 248, 240, 0.16);
   color: #fff8ee;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -1004,6 +1027,7 @@ body {
 .shinkai-bottom {
   width: 100%;
   max-width: 430px;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1446,6 +1470,98 @@ dialog.gift-dialog[open]::backdrop {
   0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
   35% { transform: translate3d(0, -5px, 0) rotate(1.8deg); }
   70% { transform: translate3d(0, -3px, 0) rotate(-1.6deg); }
+}
+
+/* Compact Mobile Height Adaptation (WeChat/QQ WebViews 580px - 700px tall!) */
+@media (max-height: 700px) {
+  .phase-layer {
+    padding-top: calc(44px + var(--safe-top));
+    padding-bottom: calc(10px + var(--safe-bottom));
+  }
+
+  .cyber-shell {
+    gap: 7px;
+  }
+
+  .cyber-header-tag {
+    padding: 3px 10px;
+    font-size: 0.64rem;
+  }
+
+  .cyber-card {
+    padding: 11px 12px;
+    border-radius: 13px;
+  }
+
+  .memory-log {
+    margin-top: 8px;
+    padding: 8px 10px;
+  }
+
+  .memory-log-text {
+    font-size: 0.8rem;
+    line-height: 1.54;
+  }
+
+  .memory-tags {
+    margin-top: 7px;
+    gap: 5px;
+  }
+
+  .countdown-card {
+    padding: 11px 10px 10px;
+  }
+
+  .countdown-grid {
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .cd-cell {
+    padding: 7px 3px 6px;
+  }
+
+  .cd-num {
+    font-size: 1.28rem;
+  }
+
+  .countdown-teaser {
+    padding: 6px 8px;
+    font-size: 0.74rem;
+    line-height: 1.44;
+  }
+
+  .energy-hud {
+    padding: 8px 11px;
+  }
+
+  .energy-top {
+    margin-bottom: 5px;
+  }
+
+  .shinkai-title {
+    font-size: 1.16rem;
+  }
+
+  .shinkai-subtitle {
+    display: none;
+  }
+
+  .speech-bubble {
+    padding: 6px 10px;
+    margin-bottom: 4px;
+    font-size: 0.74rem;
+    line-height: 1.4;
+  }
+
+  .shinkai-bottom {
+    gap: 5px;
+  }
+
+  .action-chip-btn {
+    min-height: 34px;
+    padding: 5px 8px;
+  }
 }
 
 /* Responsive desktop centering: elegant mobile phone preview showcase on wide screens */
@@ -4092,7 +4208,7 @@ class NewYearApp {
     this.phase2026El.hidden = false;
     this.phase2026El.classList.remove('is-leaving');
     this.phase2027El.hidden = true;
-    this.serverPillText.textContent = 'EARTH ONLINE // v2026.12.31';
+    this.serverPillText.textContent = 'EARTH ONLINE · v2026';
     this.sky.setPhase('2026');
     this.sound.setPhase('2026');
     this.updateCountdown();
@@ -4109,7 +4225,7 @@ class NewYearApp {
     this.phase2026El.hidden = true;
     this.phase2027El.hidden = false;
     this.phase2027El.classList.remove('is-leaving');
-    this.serverPillText.textContent = 'EARTH ONLINE // v2027.01.01 · 羊年限定';
+    this.serverPillText.textContent = 'v2027 · 羊年限定';
     this.sky.setPhase('2027');
     this.sound.setPhase('2027');
     this.lastInteractionAt = Date.now();
