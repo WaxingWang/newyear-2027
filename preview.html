@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#080d24" />
+  <meta name="description" content="地球Online 2026 副本 100% 通关 · 零点彗星划破夜空，迎接 2027 羊年新海诚星海与专属祝福 ✧" />
+  <meta property="og:title" content="地球Online · 2026 → 2027 跨年限定副本" />
+  <meta property="og:description" content="当前副本进度 100%，等到倒计时归零，一起看 2027 羊年烟花与惊喜 ✨" />
+  <title>地球Online · 2026 → 2027 跨年限定（预览版）</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="stage" id="stage" data-phase="2027" data-preview-dock="true">
+    <canvas id="sky-canvas" aria-hidden="true"></canvas>
+    <div class="atmosphere-vignette" aria-hidden="true"></div>
+
+    <!-- Top Utility Bar -->
+    <header class="top-bar">
+      <div class="server-pill" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="server-pill-text">EARTH ONLINE // v2027.01.01</span>
+      </div>
+      <div class="top-controls">
+        <button type="button" class="icon-pill track-pill" id="track-toggle" aria-label="切换 2027 治愈背景纯音乐">🎹 黄昏之时</button>
+        <button type="button" class="icon-pill" id="motion-toggle" aria-label="暂停背景动画">⏸</button>
+        <button type="button" class="icon-pill" id="sound-toggle" aria-label="切换音效开关">🎵 音效开</button>
+      </div>
+    </header>
+    <div class="wish-toast" id="wish-toast" role="status" aria-live="polite"></div>
+
+    <!-- ====================================================================
+         PHASE 1: 2026 EARTH ONLINE DIGITAL / CYBER MODE
+         ==================================================================== -->
+    <section class="phase-layer phase-2026" id="phase-2026" aria-label="2026 地球Online 跨年倒计时" hidden>
+      <div class="cyber-shell">
+        <div class="cyber-header-tag">
+          <span>SYSTEM NOTICE</span>
+          <span>//</span>
+          <span>PATCH 2026 → 2027</span>
+        </div>
+
+        <!-- Earth Online Quest Progress + Poetic 2026 Memories -->
+        <article class="cyber-card">
+          <div class="quest-row">
+            <h1 class="quest-title">地球 Online · 2026 年度副本</h1>
+            <span class="quest-badge">100% CLEAR ✓</span>
+          </div>
+          <div class="quest-bar-track" aria-hidden="true">
+            <div class="quest-bar-fill"></div>
+          </div>
+          <div class="quest-sub">
+            <span>即将切换至 <strong>2027 羊年限定模式</strong></span>
+            <span class="kaomoji-tag">(๑•̀ㅂ•́)و✧</span>
+          </div>
+
+          <div class="memory-log">
+            <div class="memory-log-meta">ARCHIVE_2026 // FROM SUMMER EXAM TO SHANDONG UNIVERSITY</div>
+            <p class="memory-log-text">
+              蝉鸣把 2026 的盛夏折成了一张考卷，风一吹，便从熟悉的教室吹进了山东大学的银杏与星光下。这一年走过离别，也遇见了崭新的风景——谢谢在 2026 副本里，曾与我并肩或遥相照亮的你。
+            </p>
+            <div class="memory-tags">
+              <span class="memory-chip">#高考主线通关</span>
+              <span class="memory-chip">#新地图：山东大学</span>
+              <span class="memory-chip">#感谢 2026 的陪伴</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Real-Time Countdown to 2027-01-01 00:00:00 GMT+8 -->
+        <article class="cyber-card countdown-card" aria-label="距离 2027 年倒计时">
+          <div class="countdown-label">COUNTDOWN TO 2027.01.01 00:00:00 (GMT+8)</div>
+          <div class="countdown-grid" role="timer" aria-live="off">
+            <div class="cd-cell">
+              <span class="cd-num" id="cd-days">00</span>
+              <span class="cd-unit">DAYS 天</span>
+            </div>
+            <div class="cd-cell">
+              <span class="cd-num" id="cd-hours">00</span>
+              <span class="cd-unit">HRS 时</span>
+            </div>
+            <div class="cd-cell">
+              <span class="cd-num" id="cd-mins">00</span>
+              <span class="cd-unit">MIN 分</span>
+            </div>
+            <div class="cd-cell">
+              <span class="cd-num" id="cd-secs">00</span>
+              <span class="cd-unit">SEC 秒</span>
+            </div>
+          </div>
+          <p class="countdown-teaser">
+            ✨ <strong>先留一点小悬念～</strong>等到倒计时归零的那一刻，记得留在这里：彗星会划破屏幕，整个世界都会为你切换成「2027 羊年二次元惊喜模式」(｡･ω･｡)ﾉ♡
+          </p>
+        </article>
+      </div>
+
+      <!-- 2026 Interactive Pre-Sync Energy Bar -->
+      <div class="energy-hud">
+        <div class="energy-top">
+          <span class="energy-title">⚡ 地球Online · 2027 跨年预载能量</span>
+          <span class="energy-pct" id="energy-2026-pct">18%</span>
+        </div>
+        <div class="energy-track">
+          <div class="energy-fill" id="energy-2026-fill"></div>
+        </div>
+        <div class="energy-hint">
+          <span id="energy-2026-hint">轻触夜空发射赛博烟花，为跨年转场充能 ✧</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         PHASE 2: 2027 MAKOTO SHINKAI ANIME + INTERACTIVE SHEEP-EAR GIRL
+         ==================================================================== -->
+    <section class="phase-layer phase-2027" id="phase-2027" aria-label="2027 羊年新海诚二次元祝福界面">
+      <div class="shinkai-header">
+        <div class="shinkai-en">HAPPY NEW YEAR 2027 · YEAR OF THE SHEEP</div>
+        <h1 class="shinkai-title">愿 2027 的星海，向你温柔奔赴</h1>
+        <p class="shinkai-subtitle">「轻触夜空放烟花 · 戳戳小羊换表情与充能 ✧」</p>
+      </div>
+
+      <!-- Interactive Galgame Sheep-Ear Girl Stage -->
+      <div class="character-zone">
+        <div class="speech-bubble" id="speech-bubble" aria-live="polite">
+          <div class="speech-name">🐑 2027 羊年向导 · 绵绵</div>
+          <div id="speech-text">2027 终于到啦！欢迎来到新海诚时空～点点夜空放烟花，或者戳戳我互动吧 (｡･ω･｡)ﾉ♡</div>
+        </div>
+
+        <div class="sheep-rig" id="sheep-rig">
+          <div class="sheep-motion-inner">
+            <img
+              id="sprite-default"
+              class="sheep-sprite is-active"
+              src="./assets/sprites/sheep_default.webp"
+              alt="2027 羊年二次元羊耳美少女，身穿毛绒披肩和红金冬装微笑挥手"
+              width="768"
+              height="960"
+            />
+            <img
+              id="sprite-wink"
+              class="sheep-sprite"
+              src="./assets/sprites/sheep_wink.webp"
+              alt="羊耳美少女俏皮眨眼比耶"
+              width="768"
+              height="960"
+            />
+            <img
+              id="sprite-shy"
+              class="sheep-sprite"
+              src="./assets/sprites/sheep_shy.webp"
+              alt="羊耳美少女害羞脸红开心庆祝"
+              width="768"
+              height="960"
+            />
+            <span class="bell-ring-vfx" id="bell-ring-vfx" aria-hidden="true"></span>
+          </div>
+
+          <!-- Accessible interactive touch zones -->
+          <button type="button" class="hit-zone hit-head" data-zone="head" aria-label="摸摸羊羊少女的头和羊角"></button>
+          <button type="button" class="hit-zone hit-bell" data-zone="bell" aria-label="摇摇羊羊少女胸前的金色小铃铛"></button>
+          <button type="button" class="hit-zone hit-body" data-zone="body" aria-label="和羊羊少女打招呼互动"></button>
+        </div>
+
+        <!-- Cute Hand-Drawn Style Anime Sticker Emote Popup (Anchored at lower corner of character-zone, NEVER overlaps face!) -->
+        <div class="anime-sticker" id="anime-sticker" aria-hidden="true">
+          <svg class="sticker-chibi" viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="34" r="21" fill="#FFF7EC" stroke="#7A4458" stroke-width="2.6"/>
+            <path d="M14 25C9 21 10 13 17 14C20 14.5 21 18 19 21" fill="#F6D59B" stroke="#7A4458" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M50 25C55 21 54 13 47 14C44 14.5 43 18 45 21" fill="#F6D59B" stroke="#7A4458" stroke-width="2.4" stroke-linecap="round"/>
+            <ellipse cx="14" cy="31" rx="6" ry="3.5" transform="rotate(-18 14 31)" fill="#FFE6EC" stroke="#7A4458" stroke-width="2.2"/>
+            <ellipse cx="50" cy="31" rx="6" ry="3.5" transform="rotate(18 50 31)" fill="#FFE6EC" stroke="#7A4458" stroke-width="2.2"/>
+            <path d="M22 33C23.5 30.5 26.5 30.5 28 33" stroke="#7A4458" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M36 33C37.5 30.5 40.5 30.5 42 33" stroke="#7A4458" stroke-width="2.5" stroke-linecap="round"/>
+            <ellipse cx="21" cy="38" rx="4" ry="2.3" fill="#FFA4BC" opacity="0.8"/>
+            <ellipse cx="43" cy="38" rx="4" ry="2.3" fill="#FFA4BC" opacity="0.8"/>
+            <path d="M29 38C30.5 40.5 33.5 40.5 35 38" stroke="#C94B6D" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="32" cy="54" r="4" fill="#FFD97D" stroke="#7A4458" stroke-width="2"/>
+          </svg>
+          <div class="sticker-copy">
+            <span class="sticker-main" id="sticker-main">贴贴充能中</span>
+            <span class="sticker-sub" id="sticker-sub">(っ´ωˋc) ♡</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2027 Bottom Action Wheel + Quick Actions + Earth Online Gift Energy Bar -->
+      <div class="shinkai-bottom">
+        <div class="action-wheel" role="group" aria-label="羊羊少女互动动作">
+          <button type="button" class="wheel-pill" data-action="head">🤲 摸摸头</button>
+          <button type="button" class="wheel-pill" data-action="wink">✌️ 比个耶</button>
+          <button type="button" class="wheel-pill" data-action="cheer">⚡ 元气跳</button>
+          <button type="button" class="wheel-pill" data-action="hug">🫂 抱抱我</button>
+          <button type="button" class="wheel-pill is-wish" id="btn-open-wish">💌 许个愿</button>
+        </div>
+
+        <div class="quick-actions">
+          <button type="button" class="action-chip-btn" id="btn-firework">🎆 放一束烟花</button>
+          <button type="button" class="action-chip-btn" id="btn-open-gift">🎁 礼包 24%</button>
+        </div>
+
+        <div class="energy-hud">
+          <div class="energy-top">
+            <span class="energy-title">🎁 地球Online · 2027 羊年限定礼包</span>
+            <span class="energy-pct" id="energy-2027-pct">24%</span>
+          </div>
+          <div class="energy-track">
+            <div class="energy-fill" id="energy-2027-fill"></div>
+          </div>
+          <div class="energy-hint">
+            <span id="energy-2027-hint">点击夜空放烟花 / 戳戳羊羊少女给礼包充能</span>
+            <button type="button" class="energy-open-btn" id="open-gift-inline" hidden>拆开礼包 ✨</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Midnight Transition Cinematic Overlay -->
+    <div class="transition-overlay" id="transition-overlay" aria-live="assertive">
+      <div class="transition-text-box">
+        <div class="transition-code" id="transition-code">SYSTEM OVERLOAD // PATCH 2027.01.01</div>
+        <div class="transition-headline" id="transition-headline">2026 副本已归档 · 正在切换二次元时空…</div>
+      </div>
+    </div>
+
+    <!-- Preview Control Dock (Only in Preview Mode; stripped in Final Locked Version) -->
+    <nav class="preview-dock" id="preview-dock" aria-label="预览控制台">
+      <button type="button" class="dock-btn" data-preview="2026">2026 数码风</button>
+      <button type="button" class="dock-btn" data-preview="sim5s">⏱ 模拟5秒转场</button>
+      <button type="button" class="dock-btn is-active" data-preview="2027">2027 羊羊少女</button>
+      <button type="button" class="dock-btn" data-preview="gift">🎁 满充开礼包</button>
+    </nav>
+  </main>
+
+  <!-- Native <dialog> Modal for 2027 Earth Online Gift Box (Modern Web Guidance) -->
+  <dialog class="gift-dialog" id="gift-dialog" closedby="any" aria-labelledby="gift-title">
+    <div class="dialog-scroll">
+      <div class="dialog-header">
+        <div>
+          <div class="dialog-kicker">EARTH ONLINE // 2027 SPECIAL REWARD</div>
+          <h1 class="dialog-title" id="gift-title">🐑 2027 羊年限定祝福大礼包</h1>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="dialog-close-btn" aria-label="关闭礼包弹窗">✕</button>
+        </form>
+      </div>
+
+      <!-- Randomized SSR / UR Fortune Card -->
+      <section class="fortune-card" aria-label="2027 专属运势签">
+        <div class="fortune-top">
+          <span class="rarity-badge" id="fortune-rarity">UR · 0.6%</span>
+          <span class="fortune-buff-code" id="fortune-code">BUFF // STARLIGHT_2027</span>
+        </div>
+        <h2 class="fortune-name" id="fortune-name">✦ 星海奔赴 · 满级幸运签 ✦</h2>
+        <p class="fortune-desc" id="fortune-desc"></p>
+      </section>
+
+      <!-- Poetic Shinkai New Year Letter -->
+      <article class="letter-card">
+        <div class="letter-heading">LETTER // TO YOU IN 2027</div>
+        <div class="letter-body">2026 像一场漫长而滚烫的盛夏梦境。
+我们合上过写满笔迹的考卷，告别过晚自习窗外最熟悉的晚霞，又在秋风起时，踏进了山东大学崭新的银杏与星河里。
+
+地球 Online 的 2026 副本已经 100% 通关啦——
+谢谢这一年陪我走过晴雨、在屏幕那端亮着微光的每一位朋友和同学。
+
+2027 羊年已至，新海诚式的云海与烟花正在头顶盛开。
+愿我们在新的一年里，依然保有奔赴热爱的勇气、随时出发的自由，和被温柔接住的运气。
+
+Happy New Year 2027 · 愿星光落满你的前路 ✧</div>
+        <div class="letter-sign">—— 正在山东大学开启 2027 新副本的你的一位朋友 🐑✨</div>
+      </article>
+
+      <div class="dialog-actions">
+        <button type="button" class="secondary-btn" id="btn-reroll-fortune">✨ 再抽一张签</button>
+        <form method="dialog" style="flex:1;display:flex;">
+          <button type="submit" class="primary-btn" autofocus>收下 2027 祝福 ✧</button>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Native <dialog> Modal for Sending a 2027 Wish / Mood to Sheep-Ear Girl -->
+  <dialog class="gift-dialog" id="wish-dialog" closedby="any" aria-labelledby="wish-title">
+    <div class="dialog-scroll">
+      <div class="dialog-header">
+        <div>
+          <div class="dialog-kicker">WISH LANTERN // 2027 STARRY MESSAGE</div>
+          <h1 class="dialog-title" id="wish-title">💌 给绵绵发一句 2027 心愿或心情</h1>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="dialog-close-btn" aria-label="关闭许愿窗口">✕</button>
+        </form>
+      </div>
+
+      <div class="wish-presets" aria-label="快捷心情与心愿">
+        <button type="button" class="wish-chip" data-wish="希望 2027 逢考必过、绩点起飞！">🎓 逢考必过·绩点起飞</button>
+        <button type="button" class="wish-chip" data-wish="最近有点累，想求绵绵抱抱安慰一下">💛 有点累求抱抱安慰</button>
+        <button type="button" class="wish-chip" data-wish="2027 想要欧皇附体、财运好运都暴击！">🌟 欧皇附体·好运暴击</button>
+        <button type="button" class="wish-chip" data-wish="想在 2027 遇见更多温柔闪光的人和风景">🌸 遇见温柔的人和风景</button>
+        <button type="button" class="wish-chip" data-wish="希望高中和山大的朋友们 2027 都平安开心！">✨ 愿朋友们都平安开心</button>
+      </div>
+
+      <form class="wish-input-wrap" id="wish-form">
+        <input
+          type="text"
+          class="wish-input"
+          id="wish-input"
+          maxlength="60"
+          placeholder="也可以写下你的 2027 小心愿或悄悄话…"
+          aria-label="输入你想对绵绵说的 2027 心愿或心情"
+        />
+        <div class="dialog-actions">
+          <button type="button" class="secondary-btn" id="btn-cancel-wish">先不说了</button>
+          <button type="submit" class="primary-btn" autofocus>发送给绵绵 ✨</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <script>
+    window.__PREVIEW_MODE__ = true;
+  </script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

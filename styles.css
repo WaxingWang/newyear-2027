@@ -1,0 +1,1461 @@
+/* ==========================================================================
+   Earth Online 2026 -> 2027 Shinkai Anime New Year Experience
+   Mobile-first CSS crafted for WeChat & QQ WebViews with Modern Web Guidance:
+   - Dynamic viewport (100dvh) + safe-area insets
+   - Native <dialog> top-layer entry/exit (@starting-style, allow-discrete, overscroll-behavior)
+   - Compositor-only transforms/opacity & scoped prefers-reduced-motion
+   - Accessible fluid clamp() typography (max <= 2.5x min)
+   ========================================================================== */
+
+:root {
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  --font-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", ui-monospace, Consolas, monospace;
+
+  /* 2026 Earth Online Cyber Palette */
+  --cyber-bg: #050814;
+  --cyber-cyan: #57f2ff;
+  --cyber-violet: #a78bfa;
+  --cyber-pink: #f472b6;
+  --cyber-glass: rgba(11, 18, 39, 0.68);
+  --cyber-border: rgba(87, 242, 255, 0.34);
+
+  /* 2027 Makoto Shinkai Anime Palette */
+  --shinkai-gold: #ffd98a;
+  --shinkai-rose: #ff9bbd;
+  --shinkai-sky: #9ed8ff;
+  --shinkai-cream: #fff8f0;
+  --shinkai-glass: rgba(18, 22, 54, 0.44);
+  --shinkai-border: rgba(255, 224, 178, 0.36);
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: var(--cyber-bg);
+  color: #f8fafc;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+/* Main Full-Viewport Interactive Stage */
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+#sky-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+}
+
+/* Subtle Film Grain & Atmospheric Vignette */
+.atmosphere-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(circle at 50% 42%, transparent 48%, rgba(4, 7, 22, 0.42) 100%);
+  transition: opacity 0.8s ease;
+}
+
+.stage[data-phase="2027"] .atmosphere-vignette {
+  background: radial-gradient(circle at 50% 35%, rgba(255, 215, 170, 0.06) 0%, transparent 56%, rgba(12, 16, 44, 0.36) 100%);
+}
+
+/* Top Utility Bar (Sound + Motion Pause + Server Badge) */
+.top-bar {
+  position: fixed;
+  top: calc(10px + var(--safe-top));
+  left: 12px;
+  right: 12px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.top-bar > * {
+  pointer-events: auto;
+}
+
+.server-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: clamp(0.68rem, 0.62rem + 0.3vw, 0.78rem);
+  letter-spacing: 0.04em;
+  background: rgba(8, 14, 34, 0.65);
+  border: 1px solid rgba(87, 242, 255, 0.34);
+  color: var(--cyber-cyan);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: background-color 0.6s ease, border-color 0.6s ease, color 0.6s ease;
+}
+
+.stage[data-phase="2027"] .server-pill {
+  background: rgba(25, 22, 58, 0.52);
+  border-color: rgba(255, 217, 138, 0.42);
+  color: var(--shinkai-gold);
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .status-dot {
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+}
+
+.top-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.icon-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(12, 18, 42, 0.58);
+  color: #f8fafc;
+  font-size: 0.78rem;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: transform 0.16s ease, background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.icon-pill:active {
+  transform: scale(0.93);
+}
+
+.icon-pill:focus-visible,
+.primary-btn:focus-visible,
+.secondary-btn:focus-visible,
+.dock-btn:focus-visible,
+.dialog-close-btn:focus-visible {
+  outline: 2px solid var(--shinkai-gold);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   PHASE LAYERS
+   ========================================================================== */
+.phase-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(56px + var(--safe-top)) 16px calc(20px + var(--safe-bottom));
+  pointer-events: none;
+  transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stage[data-preview-dock="true"] .phase-layer {
+  padding-bottom: calc(74px + var(--safe-bottom));
+}
+
+.phase-layer[hidden] {
+  display: none;
+}
+
+.phase-layer.is-leaving {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+/* ==========================================================================
+   PHASE 1: 2026 EARTH ONLINE DIGITAL / CYBER MODE
+   ========================================================================== */
+.phase-2026 {
+  justify-content: space-between;
+}
+
+.cyber-shell {
+  width: 100%;
+  max-width: 430px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: auto 0;
+  pointer-events: auto;
+}
+
+.cyber-header-tag {
+  display: inline-flex;
+  align-self: center;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  border-radius: 6px;
+  background: rgba(87, 242, 255, 0.08);
+  border: 1px solid rgba(87, 242, 255, 0.35);
+  color: var(--cyber-cyan);
+  font-family: var(--font-mono);
+  font-size: clamp(0.68rem, 0.6rem + 0.35vw, 0.8rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cyber-card {
+  position: relative;
+  padding: 18px 16px;
+  border-radius: 16px;
+  background: var(--cyber-glass);
+  border: 1px solid var(--cyber-border);
+  box-shadow:
+    0 12px 36px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 24px rgba(87, 242, 255, 0.09);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  overflow: hidden;
+}
+
+/* Subtle Cyber Scanline Accent */
+.cyber-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.025) 0px,
+    rgba(255, 255, 255, 0.025) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  opacity: 0.5;
+}
+
+.cyber-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.quest-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.quest-title {
+  font-size: clamp(0.95rem, 0.85rem + 0.6vw, 1.15rem);
+  font-weight: 700;
+  color: #f8fafc;
+  letter-spacing: 0.02em;
+}
+
+.quest-badge {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(110, 231, 183, 0.35);
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.quest-bar-track {
+  height: 7px;
+  width: 100%;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.quest-bar-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--cyber-cyan), var(--cyber-violet), var(--cyber-pink));
+  box-shadow: 0 0 12px rgba(87, 242, 255, 0.65);
+}
+
+.quest-sub {
+  font-size: clamp(0.76rem, 0.7rem + 0.3vw, 0.85rem);
+  color: rgba(226, 232, 240, 0.82);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.kaomoji-tag {
+  color: var(--cyber-cyan);
+  font-weight: 500;
+}
+
+/* Poetic 2026 Memory Monologue Box */
+.memory-log {
+  margin-top: 12px;
+  padding: 12px 13px;
+  border-radius: 12px;
+  background: rgba(4, 10, 28, 0.56);
+  border-left: 3px solid var(--cyber-violet);
+}
+
+.memory-log-meta {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--cyber-violet);
+  letter-spacing: 0.05em;
+  margin-bottom: 6px;
+}
+
+.memory-log-text {
+  font-family: var(--font-serif);
+  font-size: clamp(0.84rem, 0.78rem + 0.35vw, 0.96rem);
+  line-height: 1.72;
+  color: rgba(241, 245, 249, 0.92);
+}
+
+.memory-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.memory-chip {
+  font-size: 0.72rem;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(167, 139, 250, 0.14);
+  border: 1px solid rgba(167, 139, 250, 0.32);
+  color: #e9d5ff;
+}
+
+/* Countdown Module */
+.countdown-card {
+  text-align: center;
+  padding: 16px 14px 14px;
+}
+
+.countdown-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: rgba(148, 226, 255, 0.88);
+  letter-spacing: 0.08em;
+  margin-bottom: 10px;
+}
+
+.countdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.cd-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 4px 8px;
+  border-radius: 12px;
+  background: rgba(6, 13, 34, 0.76);
+  border: 1px solid rgba(87, 242, 255, 0.28);
+  box-shadow: inset 0 0 12px rgba(87, 242, 255, 0.08);
+}
+
+.cd-num {
+  font-family: var(--font-mono);
+  font-size: clamp(1.35rem, 1.1rem + 1.5vw, 1.9rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: #ffffff;
+  text-shadow: 0 0 14px rgba(87, 242, 255, 0.65);
+  font-variant-numeric: tabular-nums;
+}
+
+.cd-unit {
+  margin-top: 4px;
+  font-size: 0.68rem;
+  color: rgba(186, 230, 253, 0.78);
+  letter-spacing: 0.06em;
+}
+
+.countdown-teaser {
+  font-size: clamp(0.78rem, 0.72rem + 0.32vw, 0.88rem);
+  line-height: 1.55;
+  color: #fde68a;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(251, 191, 36, 0.09);
+  border: 1px dashed rgba(251, 191, 36, 0.36);
+}
+
+.countdown-teaser strong {
+  color: #fffbeb;
+}
+
+/* Shared Interactive Energy / Gift Progress HUD */
+.energy-hud {
+  width: 100%;
+  max-width: 430px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: rgba(9, 15, 36, 0.7);
+  border: 1px solid rgba(87, 242, 255, 0.28);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  pointer-events: auto;
+  transition: background-color 0.6s ease, border-color 0.6s ease, box-shadow 0.6s ease;
+}
+
+.stage[data-phase="2027"] .energy-hud {
+  background: rgba(24, 21, 58, 0.62);
+  border-color: rgba(255, 217, 138, 0.42);
+  box-shadow: 0 8px 28px rgba(10, 8, 32, 0.4), 0 0 18px rgba(255, 165, 195, 0.16);
+}
+
+.energy-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+  font-size: clamp(0.76rem, 0.7rem + 0.3vw, 0.84rem);
+}
+
+.energy-title {
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+.energy-pct {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--cyber-cyan);
+  font-variant-numeric: tabular-nums;
+}
+
+.stage[data-phase="2027"] .energy-pct {
+  color: var(--shinkai-gold);
+}
+
+.energy-track {
+  position: relative;
+  height: 10px;
+  width: 100%;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.energy-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #a78bfa, #f472b6);
+  box-shadow: 0 0 12px rgba(167, 139, 250, 0.7);
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stage[data-phase="2027"] .energy-fill {
+  background: linear-gradient(90deg, #ff9bbd, #ffd98a, #9ed8ff);
+  box-shadow: 0 0 14px rgba(255, 217, 138, 0.8);
+}
+
+.energy-hint {
+  margin-top: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.72rem;
+  color: rgba(226, 232, 240, 0.8);
+}
+
+.energy-open-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, #ffd98a, #ff9bbd);
+  color: #2b1433;
+  font-weight: 700;
+  font-size: 0.74rem;
+  cursor: pointer;
+  box-shadow: 0 0 14px rgba(255, 217, 138, 0.65);
+}
+
+/* ==========================================================================
+   PHASE 2: 2027 MAKOTO SHINKAI ANIME + INTERACTIVE SHEEP-EAR GIRL
+   ========================================================================== */
+.phase-2027 {
+  justify-content: space-between;
+  padding-top: calc(52px + var(--safe-top));
+}
+
+.shinkai-header {
+  width: 100%;
+  max-width: 440px;
+  text-align: center;
+  pointer-events: none;
+  z-index: 12;
+}
+
+.shinkai-en {
+  font-family: var(--font-mono);
+  font-size: clamp(0.68rem, 0.62rem + 0.3vw, 0.78rem);
+  letter-spacing: 0.16em;
+  color: rgba(255, 235, 198, 0.92);
+  text-shadow: 0 2px 12px rgba(20, 14, 52, 0.7);
+  margin-bottom: 4px;
+}
+
+.shinkai-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.42rem, 1.12rem + 1.8vw, 2.05rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #fffaf2;
+  text-shadow:
+    0 2px 18px rgba(255, 155, 189, 0.65),
+    0 4px 28px rgba(15, 18, 56, 0.85);
+}
+
+.shinkai-subtitle {
+  margin-top: 4px;
+  font-family: var(--font-serif);
+  font-size: clamp(0.8rem, 0.74rem + 0.3vw, 0.92rem);
+  color: rgba(255, 244, 228, 0.9);
+  text-shadow: 0 2px 10px rgba(15, 18, 56, 0.75);
+}
+
+/* Interactive Sheep-Ear Girl Stage (Live2D-like Motion) */
+.character-zone {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 430px;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  pointer-events: none;
+  z-index: 11;
+}
+
+/* Galgame Dialogue Bubble above/beside character */
+.speech-bubble {
+  position: relative;
+  max-width: min(88vw, 350px);
+  padding: 10px 14px;
+  margin-bottom: 6px;
+  border-radius: 16px;
+  background: rgba(255, 250, 245, 0.92);
+  color: #2c1e3d;
+  border: 1.5px solid rgba(255, 185, 150, 0.75);
+  box-shadow:
+    0 8px 24px rgba(17, 14, 48, 0.35),
+    0 0 18px rgba(255, 217, 138, 0.32);
+  font-size: clamp(0.8rem, 0.74rem + 0.3vw, 0.9rem);
+  line-height: 1.52;
+  text-align: center;
+  pointer-events: auto;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+
+.speech-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 12px;
+  height: 12px;
+  background: rgba(255, 250, 245, 0.94);
+  border-right: 1.5px solid rgba(255, 185, 150, 0.75);
+  border-bottom: 1.5px solid rgba(255, 185, 150, 0.75);
+}
+
+.speech-bubble.pop {
+  transform: scale(1.04) translateY(-3px);
+}
+
+.speech-name {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #c23b5a;
+  background: rgba(255, 217, 138, 0.42);
+  padding: 1px 8px;
+  border-radius: 999px;
+  margin-bottom: 4px;
+}
+
+/* Character Sprite Container with Aspect Ratio (Zero CLS) */
+.sheep-rig {
+  position: relative;
+  height: min(44dvh, 385px);
+  aspect-ratio: 768 / 960;
+  max-width: 82vw;
+  pointer-events: auto;
+  cursor: pointer;
+  transform-origin: bottom center;
+  will-change: transform;
+  filter: drop-shadow(0 12px 28px rgba(18, 12, 46, 0.48)) drop-shadow(0 0 18px rgba(255, 214, 153, 0.26));
+  transition: filter 0.35s ease;
+}
+
+.sheep-motion-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: bottom center;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheep-motion-inner {
+    animation: sheep-breathe 4.2s ease-in-out infinite;
+  }
+
+  .sheep-rig.anim-headpat .sheep-motion-inner {
+    animation: sheep-headpat 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .sheep-rig.anim-wink .sheep-motion-inner {
+    animation: sheep-wink-tilt 0.72s cubic-bezier(0.22, 1.35, 0.36, 1);
+  }
+
+  .sheep-rig.anim-bell .sheep-motion-inner {
+    animation: sheep-bell-wiggle 0.7s ease-in-out;
+  }
+
+  .sheep-rig.anim-cheer .sheep-motion-inner {
+    animation: sheep-cheer-jump 0.92s cubic-bezier(0.22, 1.25, 0.36, 1);
+  }
+
+  .sheep-rig.anim-hug .sheep-motion-inner {
+    animation: sheep-hug-lean 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .sheep-rig.anim-sway .sheep-motion-inner {
+    animation: sheep-idle-sway 0.9s ease-in-out;
+  }
+}
+
+.sheep-rig[data-mood="head"] {
+  filter: drop-shadow(0 12px 28px rgba(18, 12, 46, 0.48)) drop-shadow(0 0 26px rgba(255, 155, 189, 0.62));
+}
+
+.sheep-rig[data-mood="hug"] {
+  filter: drop-shadow(0 14px 32px rgba(18, 12, 46, 0.52)) drop-shadow(0 0 30px rgba(255, 217, 138, 0.72));
+}
+
+.sheep-rig[data-mood="cheer"] {
+  filter: drop-shadow(0 14px 30px rgba(18, 12, 46, 0.48)) drop-shadow(0 0 26px rgba(158, 216, 255, 0.65));
+}
+
+/* Cute Hand-Drawn Anime Sticker Emote Popup pinned cleanly to lower corner (NEVER blocks face!) */
+.anime-sticker {
+  position: absolute;
+  bottom: 10px;
+  right: 4px;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 7px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(255, 253, 248, 0.96), rgba(255, 238, 244, 0.96));
+  color: #4a1e3a;
+  border: 2px solid #ffffff;
+  box-shadow:
+    0 8px 22px rgba(22, 14, 52, 0.38),
+    0 0 0 1.5px rgba(255, 166, 193, 0.85);
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.6) rotate(-6deg) translateY(10px);
+  transition: opacity 0.28s ease, transform 0.36s cubic-bezier(0.22, 1.45, 0.36, 1);
+  max-width: 162px;
+}
+
+.anime-sticker.is-left {
+  right: auto;
+  left: 4px;
+  transform: scale(0.6) rotate(6deg) translateY(10px);
+}
+
+.anime-sticker.is-visible {
+  opacity: 1;
+  transform: scale(1) rotate(-3.5deg) translateY(0);
+}
+
+.anime-sticker.is-left.is-visible {
+  transform: scale(1) rotate(3.5deg) translateY(0);
+}
+
+.sticker-chibi {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
+
+.sticker-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.sticker-main {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #b8325a;
+  white-space: nowrap;
+}
+
+.sticker-sub {
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: #6b4668;
+  white-space: nowrap;
+}
+
+/* Interactive Action Wheel Pills */
+.action-wheel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 0;
+}
+
+.action-wheel::-webkit-scrollbar {
+  display: none;
+}
+
+.wheel-pill {
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 224, 178, 0.44);
+  background: rgba(255, 248, 240, 0.16);
+  color: #fff8ee;
+  font-size: 0.74rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: transform 0.16s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.wheel-pill:active {
+  transform: scale(0.93);
+}
+
+.wheel-pill.is-wish {
+  background: linear-gradient(135deg, rgba(255, 175, 204, 0.88), rgba(255, 224, 150, 0.9));
+  color: #311238;
+  border-color: rgba(255, 250, 232, 0.9);
+}
+
+/* Track Switcher Pill in 2027 Top Bar */
+.track-pill {
+  display: none;
+}
+
+.stage[data-phase="2027"] .track-pill {
+  display: inline-flex;
+}
+
+/* Floating Wish Lantern Banner */
+.wish-toast {
+  position: fixed;
+  top: calc(56px + var(--safe-top));
+  left: 50%;
+  transform: translateX(-50%) translateY(-10px);
+  z-index: 60;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(26, 20, 62, 0.88);
+  border: 1px solid rgba(255, 217, 138, 0.55);
+  color: #fff6de;
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+  max-width: 90vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.wish-toast.is-shown {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Wish / Mood Dialog Styles */
+.wish-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.wish-chip {
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 217, 138, 0.42);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff6e8;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+.wish-chip:active {
+  transform: scale(0.95);
+}
+
+.wish-chip:hover {
+  background: rgba(255, 217, 138, 0.2);
+}
+
+.wish-input-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wish-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 13px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 224, 178, 0.45);
+  background: rgba(12, 14, 42, 0.65);
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  outline: none;
+}
+
+.wish-input:focus {
+  border-color: var(--shinkai-gold);
+  box-shadow: 0 0 0 2px rgba(255, 217, 138, 0.28);
+}
+
+.wish-input::placeholder {
+  color: rgba(255, 240, 224, 0.55);
+}
+
+.bell-ring-vfx {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 226, 148, 0.95);
+  box-shadow: 0 0 14px rgba(255, 217, 138, 0.85);
+  transform: translate(-50%, -50%) scale(0.4);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bell-ring-vfx.is-ringing {
+  animation: bell-ripple 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.sheep-sprite {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  opacity: 0;
+  transform: scale(0.99);
+  transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.sheep-sprite.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Interactive Hit Zones on Character (Accessible Buttons!) */
+.hit-zone {
+  position: absolute;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.hit-zone:focus-visible {
+  outline: 2px dashed rgba(255, 217, 138, 0.9);
+  border-radius: 50%;
+}
+
+.hit-head {
+  top: 6%;
+  left: 22%;
+  width: 56%;
+  height: 30%;
+}
+
+.hit-bell {
+  top: 36%;
+  left: 30%;
+  width: 40%;
+  height: 20%;
+}
+
+.hit-body {
+  top: 56%;
+  left: 18%;
+  width: 64%;
+  height: 40%;
+}
+
+/* Floating Affection & Tap Feedback Chips */
+.float-pop {
+  position: fixed;
+  z-index: 45;
+  pointer-events: none;
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: #fff7d6;
+  text-shadow: 0 2px 10px rgba(244, 114, 182, 0.85), 0 0 4px rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+  will-change: transform, opacity;
+  animation: float-up-fade 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Bottom Action Dock in 2027 Mode */
+.shinkai-bottom {
+  width: 100%;
+  max-width: 430px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 12;
+  pointer-events: auto;
+}
+
+.quick-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.action-chip-btn {
+  flex: 1;
+  min-height: 38px;
+  padding: 7px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 224, 178, 0.42);
+  background: rgba(28, 22, 64, 0.56);
+  color: #fff6e8;
+  font-size: clamp(0.74rem, 0.68rem + 0.3vw, 0.82rem);
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: transform 0.16s ease, background-color 0.2s ease;
+}
+
+.action-chip-btn:active {
+  transform: scale(0.95);
+}
+
+.action-chip-btn.highlight {
+  background: linear-gradient(135deg, rgba(255, 155, 189, 0.82), rgba(255, 217, 138, 0.86));
+  color: #2b1336;
+  border-color: rgba(255, 245, 215, 0.8);
+}
+
+/* ==========================================================================
+   MIDNIGHT TRANSITION OVERLAY (GLITCH -> COMET -> SHINKAI REVEAL)
+   ========================================================================== */
+.transition-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.transition-overlay.is-active {
+  opacity: 1;
+}
+
+.transition-text-box {
+  text-align: center;
+  padding: 16px 24px;
+  border-radius: 16px;
+  background: rgba(6, 10, 28, 0.52);
+  border: 1px solid rgba(87, 242, 255, 0.35);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  max-width: 88vw;
+}
+
+.transition-code {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.14em;
+  color: var(--cyber-cyan);
+  margin-bottom: 6px;
+}
+
+.transition-headline {
+  font-family: var(--font-serif);
+  font-size: clamp(1.2rem, 1rem + 1.2vw, 1.65rem);
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 0 22px rgba(255, 217, 138, 0.85);
+}
+
+/* Gentle non-strobing glitch offset (safe under WCAG 2.3.1) */
+.stage.is-glitching .phase-2026 {
+  filter: hue-rotate(14deg) contrast(1.15);
+  transform: translate3d(2px, -1px, 0) skewX(-1.2deg);
+}
+
+/* ==========================================================================
+   NATIVE <dialog> MODAL: 2027 EARTH ONLINE GIFT BOX + SSR CARD + LETTER
+   Follows Modern Web Guidance strictly:
+   - Never sets unconditional display on dialog; scoped to dialog[open]
+   - overscroll-behavior: contain on dialog:modal & dialog::backdrop
+   - Smooth top-layer animation with @starting-style & allow-discrete
+   ========================================================================== */
+dialog.gift-dialog {
+  margin: auto;
+  width: min(92vw, 410px);
+  max-height: 86dvh;
+  padding: 0;
+  border: 1px solid rgba(255, 224, 178, 0.5);
+  border-radius: 22px;
+  background: linear-gradient(165deg, rgba(28, 24, 66, 0.95), rgba(46, 26, 68, 0.96));
+  color: #fff9f2;
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.6),
+    0 0 36px rgba(255, 182, 193, 0.25);
+  overflow: hidden;
+
+  /* Native top-layer entry/exit transitions */
+  opacity: 0;
+  transform: translateY(18px) scale(0.95);
+  transition:
+    opacity 0.28s ease,
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    display 0.28s,
+    overlay 0.28s;
+  transition-behavior: allow-discrete;
+}
+
+dialog.gift-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@starting-style {
+  dialog.gift-dialog[open] {
+    opacity: 0;
+    transform: translateY(18px) scale(0.95);
+  }
+}
+
+dialog.gift-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.gift-dialog::backdrop {
+  background: rgba(7, 9, 26, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  opacity: 0;
+  transition: opacity 0.28s ease, display 0.28s, overlay 0.28s;
+  transition-behavior: allow-discrete;
+}
+
+dialog.gift-dialog[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  dialog.gift-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+.dialog-scroll {
+  overflow-y: auto;
+  padding: 20px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dialog-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  color: var(--shinkai-gold);
+  margin-bottom: 3px;
+}
+
+.dialog-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.15rem, 1rem + 0.8vw, 1.38rem);
+  font-weight: 700;
+  color: #fffaf0;
+}
+
+.dialog-close-btn {
+  min-width: 34px;
+  min-height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* SSR / UR Fortune Card */
+.fortune-card {
+  position: relative;
+  padding: 16px 14px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(255, 217, 138, 0.18), rgba(255, 155, 189, 0.18));
+  border: 1px solid rgba(255, 217, 138, 0.55);
+  box-shadow: inset 0 0 22px rgba(255, 217, 138, 0.14);
+}
+
+.fortune-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.rarity-badge {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ffe29f, #ffa99f);
+  color: #36122c;
+  letter-spacing: 0.08em;
+}
+
+.fortune-buff-code {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: rgba(255, 240, 214, 0.85);
+}
+
+.fortune-name {
+  font-family: var(--font-serif);
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: #fff7d6;
+  margin-bottom: 6px;
+}
+
+.fortune-desc {
+  font-size: 0.86rem;
+  line-height: 1.62;
+  color: rgba(255, 247, 238, 0.92);
+}
+
+/* Poetic Shinkai New Year Letter */
+.letter-card {
+  padding: 15px 14px;
+  border-radius: 14px;
+  background: rgba(12, 14, 42, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.letter-heading {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--shinkai-sky);
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+}
+
+.letter-body {
+  font-family: var(--font-serif);
+  font-size: 0.88rem;
+  line-height: 1.82;
+  color: rgba(255, 249, 242, 0.94);
+  white-space: pre-line;
+}
+
+.letter-sign {
+  margin-top: 10px;
+  text-align: right;
+  font-family: var(--font-serif);
+  font-size: 0.82rem;
+  color: var(--shinkai-gold);
+}
+
+.dialog-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.primary-btn,
+.secondary-btn {
+  flex: 1;
+  min-height: 42px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.16s ease, opacity 0.2s ease;
+}
+
+.primary-btn {
+  background: linear-gradient(135deg, #ffd98a, #ff9bbd);
+  color: #2c1336;
+  box-shadow: 0 6px 20px rgba(255, 155, 189, 0.35);
+}
+
+.secondary-btn {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.primary-btn:active,
+.secondary-btn:active {
+  transform: scale(0.96);
+}
+
+/* ==========================================================================
+   PREVIEW CONTROL DOCK (ONLY RENDERED IN PREVIEW BUILD, REMOVED IN FINAL)
+   ========================================================================== */
+.preview-dock {
+  position: fixed;
+  left: 50%;
+  bottom: calc(10px + var(--safe-bottom));
+  transform: translateX(-50%);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 7px;
+  border-radius: 999px;
+  background: rgba(8, 12, 28, 0.86);
+  border: 1px solid rgba(255, 217, 138, 0.45);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  max-width: 96vw;
+  overflow-x: auto;
+}
+
+.preview-dock[hidden] {
+  display: none;
+}
+
+.dock-btn {
+  padding: 6px 10px;
+  min-height: 32px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(241, 245, 249, 0.86);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.dock-btn.is-active {
+  background: linear-gradient(135deg, #ffd98a, #ff9bbd);
+  color: #271033;
+}
+
+/* ==========================================================================
+   KEYFRAMES (COMPOSITOR-FRIENDLY)
+   ========================================================================== */
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+
+@keyframes sheep-breathe {
+  0%, 100% { transform: translate3d(0, 0, 0) scaleY(1) rotate(0deg); }
+  50% { transform: translate3d(0, -4px, 0) scaleY(1.014) rotate(0.6deg); }
+}
+
+@keyframes sheep-tap-bounce {
+  0% { transform: translate3d(0, 0, 0) scale(1, 1); }
+  28% { transform: translate3d(0, 4px, 0) scale(1.04, 0.96); }
+  62% { transform: translate3d(0, -10px, 0) scale(0.98, 1.03); }
+  100% { transform: translate3d(0, 0, 0) scale(1, 1); }
+}
+
+@keyframes float-up-fade {
+  0% { opacity: 0; transform: translate(-50%, 6px) scale(0.85); }
+  18% { opacity: 1; transform: translate(-50%, -8px) scale(1.05); }
+  100% { opacity: 0; transform: translate(-50%, -56px) scale(0.98); }
+}
+
+@keyframes bell-ripple {
+  0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.4); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(2.8); }
+}
+
+@keyframes sheep-headpat {
+  0% { transform: translate3d(0, 0, 0) scale(1, 1) rotate(0deg); }
+  24% { transform: translate3d(0, 7px, 0) scale(1.05, 0.94) rotate(-2.2deg); }
+  52% { transform: translate3d(0, 5px, 0) scale(1.03, 0.96) rotate(2.4deg); }
+  78% { transform: translate3d(0, -3px, 0) scale(0.99, 1.02) rotate(-1deg); }
+  100% { transform: translate3d(0, 0, 0) scale(1, 1) rotate(0deg); }
+}
+
+@keyframes sheep-wink-tilt {
+  0% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+  30% { transform: translate3d(-4px, -10px, 0) scale(1.04) rotate(-3.4deg); }
+  65% { transform: translate3d(2px, -4px, 0) scale(1.02) rotate(1.6deg); }
+  100% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+}
+
+@keyframes sheep-bell-wiggle {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  20% { transform: translate3d(-3px, -4px, 0) rotate(-3.2deg); }
+  45% { transform: translate3d(3px, -5px, 0) rotate(3.2deg); }
+  70% { transform: translate3d(-2px, -2px, 0) rotate(-1.8deg); }
+}
+
+@keyframes sheep-cheer-jump {
+  0% { transform: translate3d(0, 0, 0) scale(1, 1); }
+  18% { transform: translate3d(0, 5px, 0) scale(1.05, 0.94); }
+  42% { transform: translate3d(0, -22px, 0) scale(0.97, 1.05) rotate(-2.5deg); }
+  62% { transform: translate3d(0, 3px, 0) scale(1.04, 0.96); }
+  80% { transform: translate3d(0, -14px, 0) scale(0.98, 1.03) rotate(2.2deg); }
+  100% { transform: translate3d(0, 0, 0) scale(1, 1) rotate(0deg); }
+}
+
+@keyframes sheep-hug-lean {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  35% { transform: translate3d(0, -8px, 0) scale(1.08) rotate(1.4deg); }
+  70% { transform: translate3d(0, -6px, 0) scale(1.06) rotate(-1.4deg); }
+  100% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+}
+
+@keyframes sheep-idle-sway {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  35% { transform: translate3d(0, -5px, 0) rotate(1.8deg); }
+  70% { transform: translate3d(0, -3px, 0) rotate(-1.6deg); }
+}
+
+/* Responsive desktop centering: elegant mobile phone preview showcase on wide screens */
+@media (min-width: 760px) {
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 30%, #1a1b45, #060816 72%);
+  }
+
+  .stage {
+    width: min(430px, 100vw);
+    height: min(880px, 94dvh);
+    border-radius: 32px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 28px 90px rgba(0, 0, 0, 0.65);
+  }
+
+  .top-bar,
+  .transition-overlay,
+  .preview-dock {
+    position: absolute;
+  }
+}
